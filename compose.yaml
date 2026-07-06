@@ -45,6 +45,17 @@ services:
       - OPENAI_API_KEY=${OPENAI_API_KEY:-}
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
 
+  e2e:
+    image: mcr.microsoft.com/playwright:v1.49.1-jammy
+    depends_on:
+      - agentctl
+    working_dir: /workspace/web
+    volumes:
+      - .:/workspace
+    environment:
+      - BASE_URL=http://agentctl:3000
+    command: sh -c "npm ci && npx playwright test"
+
   # Optional LLM profiles — uncomment to use
   # vllm:
   #   image: vllm/vllm-openai:latest
