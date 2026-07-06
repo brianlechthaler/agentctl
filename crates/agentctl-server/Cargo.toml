@@ -1,0 +1,30 @@
+[package]
+name = "agentctl-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "HTTP/WebSocket API server for agentctl web UI"
+
+[lib]
+name = "agentctl_server"
+path = "src/lib.rs"
+
+[[bin]]
+name = "agentctl-server"
+path = "src/main.rs"
+
+[dependencies]
+agentctl-core.workspace = true
+anyhow.workspace = true
+axum.workspace = true
+clap.workspace = true
+futures.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tokio-stream.workspace = true
+tower-http.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+uuid.workspace = true

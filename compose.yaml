@@ -1,0 +1,82 @@
+services:
+  agentctl:
+    build:
+      context: .
+      target: runtime
+    ports:
+      - "3000:3000"
+    volumes:
+      - agentctl-data:/data
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - AGENTCTL_DATA=/data/data.db
+
+  test:
+    build:
+      context: .
+      target: dev
+    working_dir: /workspace
+    command: cargo test --workspace
+    volumes:
+      - .:/workspace
+
+  lint:
+    build:
+      context: .
+      target: dev
+    working_dir: /workspace
+    command: sh -c "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings"
+    volumes:
+      - .:/workspace
+
+  dev:
+    build:
+      context: .
+      target: dev
+    working_dir: /workspace
+    command: cargo run -p agentctl-server -- --port 3000 --web-dir web/dist
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/workspace
+      - agentctl-data:/data
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+
+  e2e:
+    image: mcr.microsoft.com/playwright:v1.49.1-jammy
+    depends_on:
+      - agentctl
+    working_dir: /workspace/web
+    volumes:
+      - .:/workspace
+    environment:
+      - BASE_URL=http://agentctl:3000
+    command: sh -c "npm ci && npx playwright test"
+
+  # Optional LLM profiles — uncomment to use
+  # vllm:
+  #   image: vllm/vllm-openai:latest
+  #   profiles: [vllm]
+  #   ports:
+  #     - "8000:8000"
+  #   deploy:
+  #     resources:
+  #       reservations:
+  #         devices:
+  #           - capabilities: [gpu]
+  #   command: --model meta-llama/Llama-3.1-8B-Instruct --host 0.0.0.0 --port 8000
+
+  # ollama:
+  #   image: ollama/ollama:latest
+  #   profiles: [ollama]
+  #   ports:
+  #     - "11434:11434"
+  #   volumes:
+  #     - ollama-data:/root/.ollama
+
+volumes:
+  agentctl-data:
+  # ollama-data:
