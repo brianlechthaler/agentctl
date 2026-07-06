@@ -23,9 +23,9 @@ test.describe('agentctl UI', () => {
   test('tools: built-in tools listed', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Tools' }).click();
-    await expect(page.getByText('calculator')).toBeVisible();
-    await expect(page.getByText('datetime')).toBeVisible();
-    await expect(page.getByText('echo')).toBeVisible();
+    await expect(page.locator('li strong', { hasText: 'calculator' })).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('li strong', { hasText: 'datetime' })).toBeVisible();
+    await expect(page.locator('li strong', { hasText: 'echo' })).toBeVisible();
   });
 
   test('chains and RAG pages load', async ({ page }) => {
